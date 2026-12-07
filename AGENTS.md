@@ -61,7 +61,7 @@ Local-first SvelteKit app. The whole planner UI is one big `src/routes/+page.sve
 
 ### Persistence
 
-- Driver is **Node's built-in `node:sqlite`** (chosen so the app has no native build step). `drizzle-orm` and `drizzle-kit` are in `package.json` but **not used at runtime** — the code in `src/lib/server/db.ts` is hand-written prepared statements over raw SQL. Don't introduce drizzle-orm imports in app code without explicit discussion.
+- Driver is **Node's built-in `node:sqlite`** (chosen so the app has no native build step). There is no ORM: `src/lib/server/db.ts` is hand-written prepared statements over raw SQL. Don't add an ORM without explicit discussion.
 - Migrations are raw SQL files in `migrations/`. `getDb()` opens the connection lazily, runs `migrations/0001_initial.sql` on every boot (idempotent CREATE TABLE IF NOT EXISTS), records the version in `schema_migrations`, and seeds fictional data if `categories` is empty. Adding a migration means adding another `.sql` file AND extending `runMigrations()`.
 - DB path: `process.env.SCHEDULE_STUDIO_DB` or `.local/schedule-studio.sqlite`. Docker image defaults to `/data/schedule-studio.sqlite` on a mounted volume.
 - Migration file is read from `process.cwd() + /migrations/...` — keep that path live in the runtime image (the Dockerfile copies `migrations/` for this reason).
